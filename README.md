@@ -4,7 +4,9 @@
 
 Jlib 是《缺氧》（Oxygen Not Included）的共享前置 Mod，基于 [Peter Han 的 PLib](https://github.com/peterhaneve/ONIMods)，保留 `PeterHan.PLib.*` 命名空间。依赖它的 Mod 共用一份启用的 `Jlib.dll`，由同一个提供者处理配置、界面、按键和公共运行时接口。
 
-当前源码版本为 **0.3.10**，程序集版本为 **0.3.10.0**，公共 ABI 仍为 **1**。本仓库只包含 Jlib、所需的 PLib 模块、测试及打包配置。Jlib 的作用是提供共享接口与兼容性校验；帧率收益需要在具体游戏场景测量。
+当前源码版本为 **0.3.11**，程序集版本为 **0.3.11.0**，公共 ABI 仍为 **1**。本仓库只包含 Jlib、所需的 PLib 模块、测试及打包配置。Jlib 的作用是提供共享接口与兼容性校验；帧率收益需要在具体游戏场景测量。
+
+0.3.11 更新工坊封面和文档，并完善方形预览图的打包回归检查。
 
 ## 玩家安装
 
@@ -34,7 +36,7 @@ Jlib 的选项界面可查看依赖它的 Mod。遇到版本不匹配时，应�
 NuGet 包：[LIghtJUNction.Jlib](https://www.nuget.org/packages/LIghtJUNction.Jlib)。下面以源码版本举例；使用 NuGet 前先确认该版本已经发布，或引用本仓库源码构建。
 
 ```xml
-<PackageReference Include="LIghtJUNction.Jlib" Version="0.3.10" ExcludeAssets="runtime" />
+<PackageReference Include="LIghtJUNction.Jlib" Version="0.3.11" ExcludeAssets="runtime" />
 ```
 
 源码 `ProjectReference` 的 `Private` 应为 `false`。不要把 `Jlib.dll` 或 `PLib*.dll` 合并、复制进消费者的发行包。

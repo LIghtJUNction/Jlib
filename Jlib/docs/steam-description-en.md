@@ -8,7 +8,7 @@ This statement describes Jlib's AI development. [b]Inherited Peter Han / PLib co
 [h1]Jlib · One shared prerequisite for your mods[/h1]
 Jlib supplies shared configuration, UI, key bindings and runtime interfaces to Oxygen Not Included mods. Install one provider and dependent mods use that same Jlib assembly.
 
-[b]This page describes source version 0.3.10; the public ABI is 1.[/b] Check the game's Mods menu for the actual downloaded package. Jlib itself does not add colony gameplay or promise an FPS increase.
+[b]This page describes source version 0.3.11; the public ABI is 1.[/b] Check the game's Mods menu for the actual downloaded package. Jlib itself does not add colony gameplay or promise an FPS increase.
 
 [h2]Installation[/h2]
 [list]

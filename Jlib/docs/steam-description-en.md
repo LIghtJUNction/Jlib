@@ -14,7 +14,7 @@ Subscribe here, open Mods, and enable Jlib and the mod that needs it. Move Jlib 
 [b]Still seeing a missing dependency?[/b] Check the loaded Jlib version and the order. If your local and Workshop copies share an ID, enable only one. Steam subscribers can skip the developer package.
 
 [h2]For mod authors[/h2]
-Jlib 0.3.11 uses ABI 1. Reference [url=https://www.nuget.org/packages/LIghtJUNction.Jlib]LIghtJUNction.Jlib[/url] during development. Keep Jlib.dll and PLib*.dll out of your distribution. Check the loaded provider’s ABI and minimum version before enumerating implementation types.
+Jlib 0.3.12 uses ABI 1. Reference [url=https://www.nuget.org/packages/LIghtJUNction.Jlib]LIghtJUNction.Jlib[/url] during development. Keep Jlib.dll and PLib*.dll out of your distribution. Check the loaded provider’s ABI and minimum version before enumerating implementation types.
 
 Based on [url=https://github.com/peterhaneve/ONIMods]Peter Han’s PLib[/url] with its MIT notices intact. New Jlib code also uses MIT. For help, include the game and Jlib versions, dependent mods and reproduction steps.
 

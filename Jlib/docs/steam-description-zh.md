@@ -14,7 +14,7 @@
 [b]还在提示缺少前置？[/b] 检查 Jlib 的实际版本和排序。同一个 ID 的本地版与工坊版只保留一个启用。玩家用 Steam 订阅即可，无需下载开发包。
 
 [h2]给 Mod 作者[/h2]
-Jlib 0.3.11 使用 ABI 1。通过 [url=https://www.nuget.org/packages/LIghtJUNction.Jlib]LIghtJUNction.Jlib[/url] 引用接口。发布包中不要重复附带 Jlib.dll 或 PLib*.dll，枚举实现类型前先核对已加载的 ABI 和最低版本。
+Jlib 0.3.12 使用 ABI 1。通过 [url=https://www.nuget.org/packages/LIghtJUNction.Jlib]LIghtJUNction.Jlib[/url] 引用接口。发布包中不要重复附带 Jlib.dll 或 PLib*.dll，枚举实现类型前先核对已加载的 ABI 和最低版本。
 
 基于 [url=https://github.com/peterhaneve/ONIMods]Peter Han 的 PLib[/url]，保留原有 MIT 版权与许可。Jlib 新增代码也采用 MIT。反馈请附游戏和 Jlib 版本、依赖列表与复现步骤。
 

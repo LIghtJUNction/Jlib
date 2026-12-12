@@ -1,3 +1,9 @@
+## 2026-12-12 — 0.3.12
+
+- 修复火箭内部世界改挂其他星球后，物品移回原星球可能从取货候选中消失的问题。
+- 按世界编号和父世界检测变化，移除世界时刷新取货索引，减少每名复制人重复排序的开销。
+- 构建时读取本机游戏所带 System.Memory 的程序集版本。公共 ABI 保持为 1。
+
 ## 2026-11-20 — 0.3.10
 
 - Add explicit pressure and occupied-volume availability to multicomponent

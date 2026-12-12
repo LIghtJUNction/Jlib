@@ -52,7 +52,8 @@ namespace Jlib.Runtime {
             ProviderPLibVersion = providerPLibVersion;
             ProviderStaticId = providerStaticId;
             RequiredAbi = requiredAbi;
-            MinimumVersion = string.IsNullOrWhiteSpace(minimumVersion) ? null : minimumVersion.Trim();
+            string minimum = minimumVersion?.Trim() ?? string.Empty;
+            MinimumVersion = minimum.Length == 0 ? null : minimum;
             ProviderCount = providerCount;
             ProviderAssemblyName = providerAssemblyName;
         }
@@ -114,7 +115,7 @@ namespace Jlib.Runtime {
 
         public static bool TryParseVersion(string? text, out Version? version) {
             version = null;
-            if (string.IsNullOrWhiteSpace(text) || !Version.TryParse(text.Trim(), out Version parsed))
+            if (text == null || !Version.TryParse(text.Trim(), out Version parsed))
                 return false;
             version = new Version(parsed.Major, parsed.Minor < 0 ? 0 : parsed.Minor,
                 parsed.Build < 0 ? 0 : parsed.Build, parsed.Revision < 0 ? 0 : parsed.Revision);
@@ -143,17 +144,18 @@ namespace Jlib.Runtime {
                 return Result(JlibCompatibilityStatus.AbiMismatch, providerAbi, providerVersion,
                     providerPLibVersion, providerStaticId, requiredAbi, minimumVersion, 1, null,
                     described + " does not match required ABI " + requiredAbi + ".");
-            if (!string.IsNullOrWhiteSpace(minimumVersion)) {
-                if (!TryParseVersion(minimumVersion, out Version? requiredVersion) || requiredVersion == null)
+            string minimum = minimumVersion?.Trim() ?? string.Empty;
+            if (minimum.Length != 0) {
+                if (!TryParseVersion(minimum, out Version? requiredVersion) || requiredVersion == null)
                     throw new ArgumentException("The minimum version is not a dotted numeric version.",
                         nameof(minimumVersion));
                 if (parsedVersion < requiredVersion)
                     return Result(JlibCompatibilityStatus.VersionOlderThanRequired, providerAbi, providerVersion,
                         providerPLibVersion, providerStaticId, requiredAbi, minimumVersion, 1, null,
-                        described + " is older than required " + minimumVersion.Trim() + ".");
+                        described + " is older than required " + minimum + ".");
             }
-            string floor = string.IsNullOrWhiteSpace(minimumVersion) ? "ABI " + requiredAbi + "." :
-                "ABI " + requiredAbi + " and minimum " + minimumVersion.Trim() + ".";
+            string floor = minimum.Length == 0 ? "ABI " + requiredAbi + "." :
+                "ABI " + requiredAbi + " and minimum " + minimum + ".";
             return Result(JlibCompatibilityStatus.Compatible, providerAbi, providerVersion,
                 providerPLibVersion, providerStaticId, requiredAbi, minimumVersion, 1, null,
                 described + " satisfies " + floor);

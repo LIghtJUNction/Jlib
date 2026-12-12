@@ -11,7 +11,7 @@ namespace Jlib.Runtime {
             internal readonly PartitionedWorkIndex<FetchManager.Fetchable> Index = new();
             internal Manager Owner;
         }
-        private sealed class Item { internal Group Group; internal int Scope; }
+        private sealed class Item { internal Group Group; internal int WorldId; }
         private sealed class Manager {
             internal readonly HashSet<Pickupable> Dirty = new();
             internal readonly List<Pickupable> Drain = new();
@@ -36,6 +36,10 @@ namespace Jlib.Runtime {
         public static IndexedCandidates<FetchManager.Fetchable> GetCandidates(
                 FetchManager.FetchablesByPrefabId group, Navigator navigator) =>
             new(group.fetchables.GetDataList(), GetIndices(group, navigator));
+
+        // The raw world is stable across reparenting. A cached parent can
+        // miss the next move back into the rocket's former parent world.
+        private static int WorldId(int cell) => Grid.IsValidCell(cell) ? Grid.WorldIdx[cell] : -1;
 
         // Parent worlds match the chore provider's rocket-interior semantics.
         private static int Scope(int cell) {
@@ -77,7 +81,7 @@ namespace Jlib.Runtime {
             state.Owner = manager;
             state.Index.Invalidate();
             var item = Items.GetValue(pickup, _ => new Item());
-            item.Group = state; item.Scope = Scope(pickup.cachedCell);
+            item.Group = state; item.WorldId = WorldId(pickup.cachedCell);
             manager.Supported &= pickup.GetType() == typeof(Pickupable);
             manager.Dirty.Add(pickup);
         }
@@ -98,9 +102,9 @@ namespace Jlib.Runtime {
 
         private static void Moved(Pickupable __instance) {
             if (Items.TryGetValue(__instance, out var item)) {
-                int scope = Scope(__instance.cachedCell);
-                if (scope != item.Scope) {
-                    item.Scope = scope;
+                int worldId = WorldId(__instance.cachedCell);
+                if (worldId != item.WorldId) {
+                    item.WorldId = worldId;
                     item.Group.Index.Invalidate();
                 }
             }
@@ -115,6 +119,14 @@ namespace Jlib.Runtime {
             if (___cmp is Pickupable pickup) OffsetsChanged(pickup);
         }
 
+        private static bool HierarchyChanged(Dictionary<int, int> parents, List<WorldContainer> worlds) {
+            if (parents.Count != worlds.Count) return true;
+            foreach (var world in worlds)
+                if (!parents.TryGetValue(world.id, out var parent) || parent != world.ParentWorldId)
+                    return true;
+            return false;
+        }
+
         private static bool UpdatePickups(FetchManager __instance, Navigator navigator, WorkerBase worker,
                 List<FetchManager.Pickup> ___pickups) {
             var manager = Managers.GetValue(__instance, _ => new Manager());
@@ -124,17 +136,15 @@ namespace Jlib.Runtime {
                 manager.Initialized = true;
             }
             if (!manager.Supported) return true;
-            bool hierarchyChanged = false;
-            foreach (int worldId in ClusterManager.Instance.GetWorldIDsSorted()) {
-                int parent = ClusterManager.Instance.GetWorld(worldId).ParentWorldId;
-                if (!manager.Parents.TryGetValue(worldId, out int previousParent) || previousParent != parent) {
-                    manager.Parents[worldId] = parent;
-                    hierarchyChanged = true;
-                }
-            }
-            if (hierarchyChanged)
+            // Partitioning depends on identity and parentage, never discovery
+            // order. Avoid sorting all worlds for each worker's pickup pass.
+            var worlds = ClusterManager.Instance.WorldContainers;
+            if (HierarchyChanged(manager.Parents, worlds)) {
+                manager.Parents.Clear();
+                foreach (var world in worlds) manager.Parents[world.id] = world.ParentWorldId;
                 foreach (var group in __instance.prefabIdToFetchables.Values)
                     if (Groups.TryGetValue(group, out var state)) state.Index.Invalidate();
+            }
             // Refresh only offsets explicitly invalidated by game events. Work
             // callbacks may enqueue more entries; drain to a separate reused list.
             manager.Drain.Clear(); manager.Drain.AddRange(manager.Dirty); manager.Dirty.Clear();
